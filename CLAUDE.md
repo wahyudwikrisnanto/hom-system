@@ -177,10 +177,15 @@ Thin: resolve input, build query or call service, return Resource. No business r
   a keyset list answer carry `next_cursor` plus `has_more` from `cursor_meta($paginator)`
   and nothing else. Keyset need a **total order**: add `->orderBy('id')` after the sorts so
   ties on `name`/`created_at` not repeat or skip row across page. App API stay on offset —
-  shipped app read `meta.last_page`. On cursor today: admin, role, content, branch, lead,
-  pt-cutting, marketing, visit, transaction, transaction/order, product, customer-membership,
-  customer-personal-trainer. Customer list is `simplePaginate()` + `simple_page_meta()` (its
-  name sort lives on joined `users`, no cursor) — still no count. Anything walking whole table use `chunkById`/`lazyById`, never `get()` then loop.
+  shipped app read `meta.last_page`. Every CMS list is on cursor now, the last four moved
+  2026-12-04 (questionnaire answers, customer merges, marketer union, notification bell);
+  only Review adds a deliberate `meta.total` (its worklist count). Grouped list keyset on
+  the group key, never on an aggregate (`MAX(id)`) — group at the same query level, a
+  subquery stops the page from streaming off the index. Union list: Postgres not stream
+  UNION ALL sorted by computed key or literal `type` (no Merge Append), so each half take
+  cursor + page-plus-one limit off own expression index, outer `fromSub()` sort only those
+  (`MarketerController::pageOf`). Customer list is `simplePaginate()` +
+  `simple_page_meta()` (its name sort lives on joined `users`, no cursor) — still no count. Anything walking whole table use `chunkById`/`lazyById`, never `get()` then loop.
 - No N+1, ever — already review blocker under *Querying*.
 - Filtering, counting, aggregating happen **in SQL** (`withCount`, `selectRaw`, `FILTER (WHERE …)`, `whereExists`), never by pull rows into PHP.
 - **Every new filterable or joined column ship its index in same migration** — btree default, gin (`jsonb_path_ops`) for jsonb containment. Comment which query the index serve. Index it even when table small today.
