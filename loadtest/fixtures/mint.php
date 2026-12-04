@@ -10,7 +10,11 @@
  *   gate.csv     branch_id,token                 one gate token per branch (ability gate)
  *   cms.csv      admin_id,token                  CMS token for the load-test admin
  *
- * Re-runnable: tokens named `loadtest*` are replaced, nothing else is touched.
+ * Also generates upcoming class sessions (schedules:generate): the restore holds none in
+ * the future, and the app's class-schedule list reads from today on, so without them it
+ * would be measured answering an empty page.
+ *
+ * Re-runnable: tokens named `loadtest*` are replaced; session generation skips what exists.
  */
 
 use App\Models\Admin;
@@ -23,6 +27,8 @@ use Illuminate\Support\Facades\DB;
 if (config('database.connections.pgsql.database') !== 'hom_lt') {
     throw new RuntimeException('mint.php only runs against the hom_lt replica database');
 }
+
+Illuminate\Support\Facades\Artisan::call('schedules:generate');
 
 $dir = '/fixtures';
 $limit = (int) (getenv('LT_MEMBERS') ?: 2000);
