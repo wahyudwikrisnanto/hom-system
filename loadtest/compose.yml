@@ -1,0 +1,155 @@
+# Local prod-replica for k6 load tests. Separate compose project (`hom-loadtest`), own
+# network and volumes: never touches the dev stack in ../compose.yml or its database.
+#
+# Shape mirrors the production VM (one box, 4 vCPU, 7.1 GB RAM, 2 GB swap): Postgres 16,
+# the real Octane image (gym-backend/Dockerfile), queue worker, scheduler, Nuxt .output.
+# Every system-under-test service shares the same cpuset (LT_SUT_CPUS, default 0-3) so
+# they compete for 4 CPUs like they do on the VM; k6 runs pinned to other CPUs
+# (LT_K6_CPUS) so the load generator never steals CPU from the system it measures.
+#
+# Drive it through `make loadtest-*` (see loadtest/README.md).
+name: hom-loadtest
+
+networks:
+  hom-loadtest:
+    name: hom-loadtest
+    driver: bridge
+
+volumes:
+  lt-pgsql-data:
+  lt-redis-data:
+
+x-sut: &sut
+  cpuset: "${LT_SUT_CPUS:-0-3}"
+  restart: "no"
+  networks:
+    - hom-loadtest
+
+x-backend: &backend
+  <<: *sut
+  build:
+    context: ../gym-backend
+    dockerfile: Dockerfile
+  image: hom-backend:loadtest
+  volumes:
+    # Same as prod compose: the .env is mounted, the image carries the code.
+    - ./env/backend.env:/var/www/app/.env:ro
+  depends_on:
+    lt-pgsql:
+      condition: service_healthy
+    lt-redis:
+      condition: service_healthy
+
+services:
+  lt-pgsql:
+    <<: *sut
+    image: postgres:16
+    container_name: hom-lt-pgsql
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf"]
+    shm_size: 512m
+    mem_limit: 3g
+    memswap_limit: 3584m
+    ports:
+      - "15433:5432"
+    environment:
+      POSTGRES_DB: hom_lt
+      POSTGRES_USER: hom
+      POSTGRES_PASSWORD: secret
+    volumes:
+      - lt-pgsql-data:/var/lib/postgresql/data
+      - ./postgres/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "hom", "-d", "hom_lt"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  lt-redis:
+    <<: *sut
+    image: redis:7-alpine
+    container_name: hom-lt-redis
+    mem_limit: 256m
+    volumes:
+      - lt-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  lt-mailpit:
+    <<: *sut
+    image: axllent/mailpit
+    container_name: hom-lt-mailpit
+    mem_limit: 128m
+
+  # Octane/Swoole, same flags as gym-backend/deploy/prod/compose.yml.
+  lt-backend:
+    <<: *backend
+    container_name: hom-lt-backend
+    mem_limit: 1536m
+    memswap_limit: 2g
+    environment:
+      PORT: 8001
+      # Prod runs 8 workers on its 4 vCPUs (2 per CPU). Never `auto` here: Swoole counts
+      # every host CPU and ignores the cpuset. Scale with LT_SUT_CPUS, 2 per CPU.
+      WORKERS: "${LT_WORKERS:-8}"
+      MAX_REQUESTS: "${LT_MAX_REQUESTS:-500}"
+    ports:
+      - "18001:8001"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:8001/up || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  lt-queue:
+    <<: *backend
+    container_name: hom-lt-queue
+    mem_limit: 384m
+    command: php /var/www/app/artisan queue:work --sleep=3 --tries=3 --timeout=90
+
+  lt-scheduler:
+    <<: *backend
+    container_name: hom-lt-scheduler
+    mem_limit: 256m
+    command: php /var/www/app/artisan schedule:work
+
+  # Nuxt Nitro server. BACKEND_API_URL is a build arg: the /api/** proxy rule in
+  # nuxt.config.ts is evaluated at build time, not at runtime.
+  lt-frontend:
+    <<: *sut
+    build:
+      context: ../gym-frontend
+      dockerfile: ../loadtest/frontend.Dockerfile
+      args:
+        BACKEND_API_URL: http://lt-backend:8001/cms/v1
+    image: hom-frontend:loadtest
+    container_name: hom-lt-frontend
+    mem_limit: 768m
+    ports:
+      - "13000:3000"
+    depends_on:
+      lt-backend:
+        condition: service_healthy
+
+  # Load generator, outside the SUT cpuset. `make loadtest-<run>` invokes it with
+  # `docker compose run --rm k6 run /loadtest/runs/<run>.js`.
+  k6:
+    image: grafana/k6:latest
+    container_name: hom-lt-k6
+    profiles: ["k6"]
+    cpuset: "${LT_K6_CPUS:-8-11}"
+    user: "${UID:-1000}:${GID:-1000}"
+    working_dir: /loadtest
+    networks:
+      - hom-loadtest
+    environment:
+      BACKEND_URL: http://lt-backend:8001
+      FRONTEND_URL: http://lt-frontend:3000
+      K6_WEB_DASHBOARD: "true"
+      K6_WEB_DASHBOARD_PORT: "5665"
+    ports:
+      - "5665:5665"
+    volumes:
+      - ./:/loadtest

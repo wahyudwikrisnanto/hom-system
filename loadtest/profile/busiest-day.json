@@ -1,0 +1,392 @@
+{
+ "source": "Prod request count, busiest day 2026-12-02, 15-minute buckets, read off the chart by eye (\u00b1300). Axis assumed WIB.",
+ "bucket_seconds": 900,
+ "total": 321250,
+ "peak": 8100,
+ "buckets": [
+  {
+   "at": "00:00",
+   "requests": 2000
+  },
+  {
+   "at": "00:15",
+   "requests": 600
+  },
+  {
+   "at": "00:30",
+   "requests": 250
+  },
+  {
+   "at": "00:45",
+   "requests": 300
+  },
+  {
+   "at": "01:00",
+   "requests": 300
+  },
+  {
+   "at": "01:15",
+   "requests": 100
+  },
+  {
+   "at": "01:30",
+   "requests": 150
+  },
+  {
+   "at": "01:45",
+   "requests": 200
+  },
+  {
+   "at": "02:00",
+   "requests": 200
+  },
+  {
+   "at": "02:15",
+   "requests": 100
+  },
+  {
+   "at": "02:30",
+   "requests": 50
+  },
+  {
+   "at": "02:45",
+   "requests": 50
+  },
+  {
+   "at": "03:00",
+   "requests": 100
+  },
+  {
+   "at": "03:15",
+   "requests": 50
+  },
+  {
+   "at": "03:30",
+   "requests": 0
+  },
+  {
+   "at": "03:45",
+   "requests": 50
+  },
+  {
+   "at": "04:00",
+   "requests": 50
+  },
+  {
+   "at": "04:15",
+   "requests": 550
+  },
+  {
+   "at": "04:30",
+   "requests": 50
+  },
+  {
+   "at": "04:45",
+   "requests": 100
+  },
+  {
+   "at": "05:00",
+   "requests": 50
+  },
+  {
+   "at": "05:15",
+   "requests": 300
+  },
+  {
+   "at": "05:30",
+   "requests": 150
+  },
+  {
+   "at": "05:45",
+   "requests": 250
+  },
+  {
+   "at": "06:00",
+   "requests": 450
+  },
+  {
+   "at": "06:15",
+   "requests": 700
+  },
+  {
+   "at": "06:30",
+   "requests": 800
+  },
+  {
+   "at": "06:45",
+   "requests": 2200
+  },
+  {
+   "at": "07:00",
+   "requests": 2500
+  },
+  {
+   "at": "07:15",
+   "requests": 3600
+  },
+  {
+   "at": "07:30",
+   "requests": 2300
+  },
+  {
+   "at": "07:45",
+   "requests": 3100
+  },
+  {
+   "at": "08:00",
+   "requests": 3400
+  },
+  {
+   "at": "08:15",
+   "requests": 6000
+  },
+  {
+   "at": "08:30",
+   "requests": 6400
+  },
+  {
+   "at": "08:45",
+   "requests": 4400
+  },
+  {
+   "at": "09:00",
+   "requests": 5000
+  },
+  {
+   "at": "09:15",
+   "requests": 6000
+  },
+  {
+   "at": "09:30",
+   "requests": 4900
+  },
+  {
+   "at": "09:45",
+   "requests": 5800
+  },
+  {
+   "at": "10:00",
+   "requests": 8100
+  },
+  {
+   "at": "10:15",
+   "requests": 7000
+  },
+  {
+   "at": "10:30",
+   "requests": 4000
+  },
+  {
+   "at": "10:45",
+   "requests": 4400
+  },
+  {
+   "at": "11:00",
+   "requests": 5800
+  },
+  {
+   "at": "11:15",
+   "requests": 6200
+  },
+  {
+   "at": "11:30",
+   "requests": 4400
+  },
+  {
+   "at": "11:45",
+   "requests": 4300
+  },
+  {
+   "at": "12:00",
+   "requests": 3800
+  },
+  {
+   "at": "12:15",
+   "requests": 5100
+  },
+  {
+   "at": "12:30",
+   "requests": 2900
+  },
+  {
+   "at": "12:45",
+   "requests": 2700
+  },
+  {
+   "at": "13:00",
+   "requests": 3300
+  },
+  {
+   "at": "13:15",
+   "requests": 4600
+  },
+  {
+   "at": "13:30",
+   "requests": 4000
+  },
+  {
+   "at": "13:45",
+   "requests": 3600
+  },
+  {
+   "at": "14:00",
+   "requests": 4000
+  },
+  {
+   "at": "14:15",
+   "requests": 6000
+  },
+  {
+   "at": "14:30",
+   "requests": 6800
+  },
+  {
+   "at": "14:45",
+   "requests": 3900
+  },
+  {
+   "at": "15:00",
+   "requests": 4200
+  },
+  {
+   "at": "15:15",
+   "requests": 4800
+  },
+  {
+   "at": "15:30",
+   "requests": 4600
+  },
+  {
+   "at": "15:45",
+   "requests": 5800
+  },
+  {
+   "at": "16:00",
+   "requests": 5800
+  },
+  {
+   "at": "16:15",
+   "requests": 6400
+  },
+  {
+   "at": "16:30",
+   "requests": 5800
+  },
+  {
+   "at": "16:45",
+   "requests": 5400
+  },
+  {
+   "at": "17:00",
+   "requests": 5300
+  },
+  {
+   "at": "17:15",
+   "requests": 5500
+  },
+  {
+   "at": "17:30",
+   "requests": 3400
+  },
+  {
+   "at": "17:45",
+   "requests": 4000
+  },
+  {
+   "at": "18:00",
+   "requests": 5400
+  },
+  {
+   "at": "18:15",
+   "requests": 5100
+  },
+  {
+   "at": "18:30",
+   "requests": 6000
+  },
+  {
+   "at": "18:45",
+   "requests": 6200
+  },
+  {
+   "at": "19:00",
+   "requests": 5000
+  },
+  {
+   "at": "19:15",
+   "requests": 5600
+  },
+  {
+   "at": "19:30",
+   "requests": 5500
+  },
+  {
+   "at": "19:45",
+   "requests": 7500
+  },
+  {
+   "at": "20:00",
+   "requests": 7600
+  },
+  {
+   "at": "20:15",
+   "requests": 5600
+  },
+  {
+   "at": "20:30",
+   "requests": 3700
+  },
+  {
+   "at": "20:45",
+   "requests": 4400
+  },
+  {
+   "at": "21:00",
+   "requests": 5300
+  },
+  {
+   "at": "21:15",
+   "requests": 5100
+  },
+  {
+   "at": "21:30",
+   "requests": 3900
+  },
+  {
+   "at": "21:45",
+   "requests": 3700
+  },
+  {
+   "at": "22:00",
+   "requests": 4100
+  },
+  {
+   "at": "22:15",
+   "requests": 3800
+  },
+  {
+   "at": "22:30",
+   "requests": 3100
+  },
+  {
+   "at": "22:45",
+   "requests": 1700
+  },
+  {
+   "at": "23:00",
+   "requests": 1300
+  },
+  {
+   "at": "23:15",
+   "requests": 700
+  },
+  {
+   "at": "23:30",
+   "requests": 700
+  },
+  {
+   "at": "23:45",
+   "requests": 800
+  }
+ ]
+}
