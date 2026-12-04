@@ -1,15 +1,20 @@
-// Max throughput of one app endpoint: arrival rate stepped through LT_STEPS req/s,
-// LT_HOLD each, random member token per request. Stops when p95 > LT_P95 ms or errors
+// Max throughput of one endpoint: arrival rate stepped through LT_STEPS req/s,
+// LT_HOLD each. App endpoints use a random member token; LT_CONSUMER=cms sends the CMS
+// token through the Nuxt /api proxy instead, as the admin screens do. A `{page}` in
+// LT_PATH becomes a random page 1..LT_PAGES (default 5). Stops when p95 > LT_P95 ms or errors
 // > 1%; the ceiling is the last step whose achieved rate matched its target.
 //   make loadtest-endpoint LT_PATH=/app/v1/orders
+//   make loadtest-endpoint LT_CONSUMER=cms LT_PATH='/api/customer?page={page}&limit=10'
 import http from "k6/http";
 import { check } from "k6";
-import { BACKEND, members, pick } from "../lib/config.js";
+import { BACKEND, FRONTEND, cmsTokens, members, pick } from "../lib/config.js";
 
 const PATH = __ENV.LT_PATH || "/app/v1/orders";
 const STEPS = (__ENV.LT_STEPS || "10,20,40,60,80,100,130,160,200,250,300").split(",").map(Number);
 const HOLD = __ENV.LT_HOLD || "1m";
 const P95 = Number(__ENV.LT_P95 || 1000);
+const CMS = __ENV.LT_CONSUMER === "cms";
+const PAGES = Number(__ENV.LT_PAGES || 5);
 
 export const options = {
   scenarios: {
@@ -33,9 +38,10 @@ export const options = {
 };
 
 export default function () {
-  const m = pick(members);
-  const res = http.get(`${BACKEND}${PATH}`, {
-    headers: { Authorization: `Bearer ${m.token}`, Accept: "application/json" },
+  const token = CMS ? pick(cmsTokens).token : pick(members).token;
+  const path = PATH.replace("{page}", String(1 + Math.floor(Math.random() * PAGES)));
+  const res = http.get(`${CMS ? FRONTEND : BACKEND}${path}`, {
+    headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
     tags: { name: PATH },
   });
   check(res, { "2xx": (r) => r.status >= 200 && r.status < 300 });

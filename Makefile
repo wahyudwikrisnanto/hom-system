@@ -170,7 +170,7 @@ test: ## Run the backend test suite
 # --- Load test: local prod-replica + k6 (loadtest/README.md) -------------------------
 LT := docker compose -f loadtest/compose.yml
 LT_SUT := lt-backend lt-queue lt-scheduler lt-frontend
-LT_VARS := LT_RPS LT_DURATION LT_SCALE LT_BUCKET_SECONDS LT_FROM_BUCKET LT_TO_BUCKET LT_BURST_X LT_STEPS LT_HOLD LT_NO_ABORT LT_PATH LT_P95 LT_OFFSET LT_MIX
+LT_VARS := LT_RPS LT_DURATION LT_SCALE LT_BUCKET_SECONDS LT_FROM_BUCKET LT_TO_BUCKET LT_BURST_X LT_STEPS LT_HOLD LT_NO_ABORT LT_PATH LT_P95 LT_OFFSET LT_MIX LT_CONSUMER LT_PAGES
 
 loadtest-env: ## Create loadtest/env/backend.env with a fresh APP_KEY (once)
 	@test -f loadtest/env/backend.env || { \
@@ -226,7 +226,7 @@ loadtest-run-%:
 	trap "kill $$spid 2>/dev/null" EXIT; \
 	$(LT) --profile k6 run --rm --service-ports \
 	  -e K6_WEB_DASHBOARD_EXPORT=results/$*-$$stamp.html -e LT_STAMP=$$stamp \
-	  $(foreach v,$(LT_VARS),$(if $($(v)),-e $(v)=$($(v)))) \
+	  $(foreach v,$(LT_VARS),$(if $($(v)),-e '$(v)=$($(v))')) \
 	  k6 run runs/$*.js
 
 loadtest-pgstat: ## Top 20 replica queries by total time since the last reset
