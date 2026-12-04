@@ -64,6 +64,7 @@ Env gotchas worth know before debug config:
 
 - Backend dev image is `docker/backend/Dockerfile` in **this** repo, not `gym-backend/Dockerfile` (that one is production Octane build).
 - Backend config live in `gym-backend/.env`, seeded on first boot from `docker/backend/env.local`. Compose `environment:` does **not** configure served app — `artisan serve` only forward whitelist of env vars to PHP dev server. Put backend settings in `docker/backend/env.local` / `.env`, never in compose.
+- **Cache keys must stay per environment.** Dev and prod backend run on one host (`network_mode: host`) and can share one Redis. Default `CACHE_PREFIX` carry `APP_ENV` (`hom_<env>_cache_`) — sessions, rate limits, locks, permission map all under it; set `CACHE_PREFIX` explicit per deployment too. Prefix not protect flush: on Redis `cache:clear`/`Cache::flush()` is `FLUSHDB` on whole DB, so each env need own `REDIS_CACHE_DB`/`REDIS_DB`. Queue keys use `REDIS_PREFIX` (default also carry `APP_ENV`, `hom_<env>_database_`), so one env worker never take other's jobs — changing it strand jobs still queued under old prefix, drain queue first. Any cache work state in handover how dev/prod isolation hold.
 - Stale behaviour after config change usually cached config: `make artisan cmd="config:clear"`.
 - `make seed` run offline-safe seeders; `php artisan db:seed` fail locally because `DatabaseSeeder` start with Ampaba partner API. `make fresh` drop `ampaba` schema first because `migrate:fresh` only clear `public` search path.
 - Frontend reach API through Nitro `/api` proxy, which strip `/api`, so `BACKEND_API_URL` carry CMS prefix (`http://backend:8000/cms/v1`).
@@ -127,6 +128,8 @@ CMS routes gated with `PermissionEnum::middleware(PermissionEnum::X)`. New permi
    ```
    Other roles are client's call; super-admin not. Grant it in same change as code, and say so in handover — no migration cover it.
 3. Add matching string to `gym-frontend/types/permissions.ts`, else `userHasPermission()` not type-check against it.
+
+Backend permission map (every permission with its roles) cached in shared store `PERMISSION_CACHE_STORE` (default `database`, `redis` is env flip only), TTL `PERMISSION_CACHE_TTL` (3600s). Code that change role's permissions go through `RoleService` (`updatePermissions`, `create`, `delete`), which call `RoleService::flushPermissionCache()` — flush now and again after commit. Raw pivot `sync()` fire no model event, so never write `role_has_permissions` outside it. Raw SQL on `permissions`/`role_has_permissions` (migration, prod fix) end with `forgetCachedPermissions()` or `make artisan cmd="permission:cache-reset"`, else stale up to TTL; deploy migrate mode run `permission:cache-reset` anyway. Who hold which role (`model_has_roles`) not cached — assign/revoke need no flush.
 
 Admin permissions read once per page load, from `GET cms/v1/auth/me`, and cached in persisted Pinia store between loads. Newly granted permission take effect on **next reload** — no log out needed. Signed-in admin who never reload still see stale gate, so reload first when new gate "doesn't work" locally.
 
