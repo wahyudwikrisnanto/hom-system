@@ -57,6 +57,7 @@ make loadtest-smoke
 | `loadtest-day`       | Busiest-day replay: 96 buckets × `LT_BUCKET_SECONDS` (75 s = 2 h) at real rate × `LT_SCALE`, `LT_BURST_X` (4×) bursts at 10:00 and 20:00. `LT_FROM_BUCKET`/`LT_TO_BUCKET` slice it (e.g. 24–48 = 06:00–12:00) |
 | `loadtest-capacity`  | Total rate stepped through `LT_STEPS` × peak (1,2,4,6,8,12,16,24,32), `LT_HOLD` (3m) each; aborts when a line breaks (`LT_NO_ABORT=1` to keep going) |
 | `loadtest-soak`      | Peak rate × `LT_SCALE` for `LT_DURATION` (4h). Watch memory, not latency |
+| `loadtest-booking-concurrency` | Correctness, not speed: 200 members sell out a session, 40 members tapping 5× each, baskets locking two sessions in opposite order. Asserts exact quota and booking rows in SQL; needs `loadtest-booking-fixtures`; rerunnable (picks unbooked sessions) |
 
 While a run goes the dashboard is at http://localhost:5665. Each run leaves in `results/`:
 `<run>-<stamp>.html` (dashboard export), `.json` (k6 summary), `-docker.csv` (container

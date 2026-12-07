@@ -229,10 +229,13 @@ loadtest-run-%:
 	  $(foreach v,$(LT_VARS),$(if $($(v)),-e '$(v)=$($(v))')) \
 	  k6 run runs/$*.js
 
+loadtest-booking-concurrency: ## Class booking correctness: many members at once must never double-book or pass quota (replica only)
+	@loadtest/booking-concurrency.sh
+
 loadtest-pgstat: ## Top 20 replica queries by total time since the last reset
 	$(LT) exec -T lt-pgsql psql -U hom -d hom_lt -c "SELECT calls, round(total_exec_time) AS total_ms, round(mean_exec_time::numeric, 2) AS mean_ms, rows, left(regexp_replace(query, '\s+', ' ', 'g'), 140) AS query FROM pg_stat_statements s JOIN pg_database d ON d.oid = s.dbid WHERE d.datname = 'hom_lt' ORDER BY total_exec_time DESC LIMIT 20"
 
 loadtest-down: ## Stop the replica (keeps its database volume)
 	$(LT) --profile k6 down
 
-.PHONY: help init build up dev-be dev-fe up-workers down destroy restart ps logs logs-backend logs-queue logs-frontend logs-minio logs-automation logs-runner sh sh-frontend sh-automation yarn npm cypress cypress-frontend cypress-backend cypress-panel cypress-cases automation-migrate sql-automation agent automation-check gate-bridge-build gate-bridge-login gate-bridge gate-bridge-test psql redis-cli artisan migrate seed fresh composer test loadtest-env loadtest-build loadtest-db loadtest-reset loadtest-up loadtest-fixtures loadtest-smoke loadtest-day loadtest-capacity loadtest-soak loadtest-endpoint loadtest-booking-fixtures loadtest-booking loadtest-pgstat loadtest-down
+.PHONY: help init build up dev-be dev-fe up-workers down destroy restart ps logs logs-backend logs-queue logs-frontend logs-minio logs-automation logs-runner sh sh-frontend sh-automation yarn npm cypress cypress-frontend cypress-backend cypress-panel cypress-cases automation-migrate sql-automation agent automation-check gate-bridge-build gate-bridge-login gate-bridge gate-bridge-test psql redis-cli artisan migrate seed fresh composer test loadtest-env loadtest-build loadtest-db loadtest-reset loadtest-up loadtest-fixtures loadtest-smoke loadtest-day loadtest-capacity loadtest-soak loadtest-endpoint loadtest-booking-fixtures loadtest-booking loadtest-booking-concurrency loadtest-pgstat loadtest-down
